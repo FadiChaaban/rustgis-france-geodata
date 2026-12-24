@@ -9,6 +9,9 @@
 
 > **Données Ouvertes France** (`i18n.fr`) — A sandboxed, zero-API-key **Rust/WebAssembly** plugin (`.rgplugin`) bringing France's official **IGN Géoplateforme** open geospatial infrastructure (WMTS basemaps, stackable overlays, guarded WFS GeoJSON vector layers, landmark presets, and a pure-WASM parcel area summary tool) to [RustGIS Web](https://web.rustgis.app), Desktop, and CLI.
 
+> [!TIP]
+> **Now officially listed in the [RustGIS Plugin Registry](https://plugins.rustgis.app)** (merged via [`opengeos/rustgis-plugins` PR #155](https://github.com/opengeos/rustgis-plugins/pull/155)) — install it in one click from **`Plugins › Plugin Manager › Browse`** inside [web.rustgis.app](https://web.rustgis.app)
+
 > [!NOTE]
 > **Disclaimer:** Unofficial community plugin; not created, maintained, or endorsed by IGN (Institut national de l'information géographique et forestière) or the French government. All included datasets are public, keyless, and published under **Licence Ouverte Etalab 2.0** (`© IGN - Géoplateforme`). Restricted/non-free layers (such as `SCAN 25®`, `SCAN 100®`, `SCAN OACI`, or `/private/` endpoints) are strictly excluded.
 
