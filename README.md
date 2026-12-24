@@ -121,10 +121,10 @@ All layers below were live-verified against `https://data.geopf.fr` (`HTTP 200`,
 ## Screenshots
 
 ### Dedicated `France` Ribbon Tab & Interactive Side Panel
-![France ribbon tab and interactive France Open Data side panel](docs/screenshots/ribbon-and-panel.png)
+![France ribbon tab and interactive France Open Data side panel](docs/screenshots/ribbon-and-panel.PNG)
 
 ### Paris — BD ORTHO 20 cm + Parcellaire Express (WFS) & Area Summary
-![BD ORTHO 20 cm with Parcellaire Express WFS vector parcels and Parcel Area Summary table](docs/screenshots/paris-cadastre-wfs.png)
+![BD ORTHO 20 cm with Parcellaire Express WFS vector parcels and Parcel Area Summary table](docs/screenshots/paris-cadastre-wfs.PNG)
 
 ---
 
