@@ -1,5 +1,6 @@
 # France Open Data — RustGIS WebAssembly Plugin (`france-geodata`)
 
+[![RustGIS Registry](https://img.shields.io/badge/RustGIS%20Registry-Published%20(PR%20%23155)-2ea44f)](https://plugins.rustgis.app)
 [![CI](https://github.com/FadiChaaban/rustgis-france-geodata/actions/workflows/ci.yml/badge.svg)](https://github.com/FadiChaaban/rustgis-france-geodata/actions/workflows/ci.yml)
 [![Target: wasm32-unknown-unknown](https://img.shields.io/badge/target-wasm32--unknown--unknown-654FF0?logo=webassembly)](https://webassembly.org/)
 [![Code License: MIT](https://img.shields.io/badge/code%20license-MIT-blue.svg)](LICENSE)
@@ -116,30 +117,37 @@ All layers below were live-verified against `https://data.geopf.fr` (`HTTP 200`,
 
 ## Screenshots
 
-> *(Add screenshots after testing in [web.rustgis.app](https://web.rustgis.app))*
->
-> - `docs/screenshots/ribbon-and-panel.png` — Dedicated **France** ribbon tab and interactive **France Open Data** side panel
-> - `docs/screenshots/paris-cadastre-wfs.png` — **BD ORTHO 20 cm** + **Parcellaire Express** WFS vector parcels + **Parcel Area Summary** table
+### Dedicated `France` Ribbon Tab & Interactive Side Panel
+![France ribbon tab and interactive France Open Data side panel](docs/screenshots/ribbon-and-panel.png)
+
+### Paris — BD ORTHO 20 cm + Parcellaire Express (WFS) & Area Summary
+![BD ORTHO 20 cm with Parcellaire Express WFS vector parcels and Parcel Area Summary table](docs/screenshots/paris-cadastre-wfs.png)
 
 ---
 
 ## Installation
 
-### In RustGIS Web (`https://web.rustgis.app`)
-1. Download `france-geodata-0.1.0.rgplugin` from [GitHub Releases](https://github.com/FadiChaaban/rustgis-france-geodata/releases) (or install directly from the official RustGIS Plugin Manager once merged into `opengeos/rustgis-plugins`).
-2. Open **Plugins › Plugin Manager › Settings › Install From File…** and select `france-geodata-0.1.0.rgplugin`.
-3. Confirm the minimal `edit` and `network` permissions, then open the **France** tab!
+### In RustGIS Web (`https://web.rustgis.app`) & Desktop *(Recommended)*
+
+1. Open **`Plugins › Plugin Manager › Browse`**.
+2. Search for **`France Open Data`** (`france-geodata`).
+3. Click **Install**, confirm the minimal `edit` and `network` permissions, and open the **`France`** tab!
+
+*(Alternatively, download `france-geodata-0.1.0.rgplugin` from [GitHub Releases](../../releases) and install it via `Plugins › Plugin Manager › Settings › Install From File…`.)*
+
 
 ### In RustGIS CLI
-```sh
-rustgis-cli plugins install france-geodata-0.1.0.rgplugin
+
+```bash
+rustgis-cli plugins get france-geodata
 rustgis-cli run --sample --cmd 'plugin:france-geodata/place-paris' --cmd 'plugin:france-geodata/plan-ign'
 ```
 
 ### Build from Source
-Requires Rust (`stable` + `wasm32-unknown-unknown` target) and Python 3.11+:
 
-```sh
+Requires Rust (stable + `wasm32-unknown-unknown`) and Python 3.11+:
+
+```bash
 rustup target add wasm32-unknown-unknown
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
@@ -147,11 +155,6 @@ cargo test
 python scripts/package.py
 python scripts/smoke.py
 ```
-
-Artifacts are written to `dist/`:
-- `dist/france-geodata-0.1.0.rgplugin` — reproducible package for GitHub Releases
-- `dist/france-geodata/` — unpacked folder for local development (`Add Plugin Folder…`)
-- `dist/france-geodata.json` — ready-to-submit registry entry for `opengeos/rustgis-plugins`
 
 ---
 
