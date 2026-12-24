@@ -1,0 +1,19 @@
+[package]
+name = "france-geodata"
+version = "0.1.0"
+edition = "2024"
+description = "Official French open geospatial data (IGN Géoplateforme WMTS basemaps, overlays, and WFS vector layers) for RustGIS"
+license = "MIT"
+repository = "https://github.com/FadiChaaban/rustgis-france-geodata"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rustgis-plugin = { git = "https://github.com/opengeos/rustgis-plugins" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true

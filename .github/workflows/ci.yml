@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTGIS_VERSION: ${{ vars.RUSTGIS_VERSION }}
+
+jobs:
+  build:
+    name: Format, Clippy, Test, WASM & Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Format check
+        run: cargo fmt --check
+      - name: Clippy (host & wasm32)
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --target wasm32-unknown-unknown -- -D warnings
+      - name: Unit tests
+        run: cargo test
+      - name: Build, validate, and package .rgplugin
+        run: python scripts/package.py
+      - name: Download rustgis-cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $RUSTGIS_VERSION --repo opengeos/RustGIS --pattern 'RustGIS-*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP"/RustGIS-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          echo "RUSTGIS_CLI=$(ls "$RUNNER_TEMP"/RustGIS-*-linux-x86_64/rustgis-cli)" >> "$GITHUB_ENV"
+      - name: Smoke test in rustgis-cli
+        run: python scripts/smoke.py --cli "$RUSTGIS_CLI"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: france-geodata-plugin
+          path: dist/

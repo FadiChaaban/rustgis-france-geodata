@@ -1,0 +1,62 @@
+name: Release
+
+# Tag a release matching plugin.json's version:
+#   git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTGIS_VERSION: ${{ vars.RUSTGIS_VERSION }}
+
+jobs:
+  release:
+    name: Build, Verify & Publish .rgplugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build, check, and package
+        run: python scripts/package.py --tag "$GITHUB_REF_NAME"
+      - name: Download rustgis-cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $RUSTGIS_VERSION --repo opengeos/RustGIS --pattern 'RustGIS-*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP"/RustGIS-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          echo "RUSTGIS_CLI=$(ls "$RUNNER_TEMP"/RustGIS-*-linux-x86_64/rustgis-cli)" >> "$GITHUB_ENV"
+      - name: Smoke test in rustgis-cli
+        run: python scripts/smoke.py --cli "$RUSTGIS_CLI"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(python -c 'import json; print(json.load(open("plugin.json"))["id"])')
+          version="${GITHUB_REF_NAME#v}"
+          package="dist/$id-$version.rgplugin"
+          sha=$(sha256sum "$package" | cut -d' ' -f1)
+          {
+            echo "Install in RustGIS via **Plugins › Plugin Manager › Settings › Install From File…**, or with \`rustgis-cli plugins install $id-$version.rgplugin\`."
+            echo
+            echo "SHA-256: \`$sha\`"
+            echo
+            echo "Ready-to-submit \`registry/$id.json\` for [opengeos/rustgis-plugins](https://github.com/opengeos/rustgis-plugins):"
+            echo
+            echo '```json'
+            cat "dist/$id.json"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "$package" "dist/$id.json" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag

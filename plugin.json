@@ -1,0 +1,468 @@
+{
+  "id": "france-geodata",
+  "name": "France Open Data",
+  "version": "0.1.0",
+  "description": "Official keyless French open geospatial data from IGN Géoplateforme (Etalab 2.0): WMTS basemaps (Plan IGN v2, Orthophotos, BD ORTHO 20 cm & IRC), stackable overlays (Cadastre, Hillshade, Admin, Hydrography, Transport, Forest), guarded WFS GeoJSON vector layers, and a pure-WASM parcel area summary tool.",
+  "author": "FadiChaaban",
+  "homepage": "https://github.com/FadiChaaban/rustgis-france-geodata",
+  "license": "MIT",
+  "entry": "plugin.wasm",
+  "abi": 1,
+  "minRustgisVersion": "0.7.0",
+  "permissions": [
+    "edit",
+    "network"
+  ],
+  "commands": [
+    {
+      "id": "panel-state",
+      "label": "Refresh\nPanel",
+      "help": "Refresh the France Open Data catalog panel.",
+      "icon": "basemap",
+      "params": "{}"
+    },
+    {
+      "id": "add-selected",
+      "label": "Add Selected",
+      "help": "Add the selected layer or zoom to the selected place from the catalog.",
+      "icon": "add_data",
+      "params": "{}"
+    },
+    {
+      "id": "clear-overlays",
+      "label": "Clear\nOverlays",
+      "help": "Remove all France Open Data raster overlays from the map.",
+      "icon": "clear",
+      "params": "{}"
+    },
+    {
+      "id": "plan-ign",
+      "label": "Plan IGN v2",
+      "help": "IGN topographic basemap (WMTS, zoom 0-19). Licence Ouverte Etalab 2.0.",
+      "icon": "basemap",
+      "params": "{\"name\"?: text, \"add\"?: bool (stack instead of replacing basemaps)}"
+    },
+    {
+      "id": "orthophotos",
+      "label": "IGN Aerial Orthophotos",
+      "help": "IGN national aerial orthophoto mosaic (WMTS, zoom 0-19). Licence Ouverte Etalab 2.0.",
+      "icon": "raster_layer",
+      "params": "{\"name\"?: text, \"add\"?: bool (stack instead of replacing basemaps)}"
+    },
+    {
+      "id": "bd-ortho-20cm",
+      "label": "IGN BD ORTHO 20 cm",
+      "help": "High-resolution 20 cm IGN aerial imagery (WMTS, zoom 6-19). Licence Ouverte Etalab 2.0.",
+      "icon": "raster_layer",
+      "params": "{\"name\"?: text, \"add\"?: bool (stack instead of replacing basemaps)}"
+    },
+    {
+      "id": "bd-ortho-irc",
+      "label": "IGN BD ORTHO Infrared (IRC)",
+      "help": "20 cm false-color infrared aerial imagery highlighting vegetation (WMTS, zoom 6-19).",
+      "icon": "raster_layer",
+      "params": "{\"name\"?: text, \"add\"?: bool (stack instead of replacing basemaps)}"
+    },
+    {
+      "id": "overlay-cadastre",
+      "label": "IGN Cadastral Parcels",
+      "help": "Transparent Parcellaire Express cadastral parcel overlay (WMTS, zoom 0-19).",
+      "icon": "polygon_layer",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-admin",
+      "label": "IGN Administrative Boundaries",
+      "help": "Continuously updated French administrative boundaries overlay (WMTS, zoom 6-16).",
+      "icon": "polygon_layer",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-hillshade",
+      "label": "IGN Relief Hillshade",
+      "help": "Grayscale terrain hillshade overlay (WMTS estompage, zoom 0-15).",
+      "icon": "relief",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-hydro",
+      "label": "IGN Hydrography",
+      "help": "Rivers, streams, and water bodies overlay (WMTS, zoom 6-18).",
+      "icon": "line_layer",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-roads",
+      "label": "IGN Road Network",
+      "help": "French road network transparent overlay (WMTS, zoom 6-18).",
+      "icon": "line_layer",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-railways",
+      "label": "IGN Railways",
+      "help": "French railway network transparent overlay (WMTS, zoom 6-18).",
+      "icon": "line_layer",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-names",
+      "label": "IGN Place Names",
+      "help": "Toponyms and place labels overlay for aerial imagery (WMTS, zoom 6-18).",
+      "icon": "label",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "overlay-forest",
+      "label": "IGN Forest Inventory (BD Forêt V2)",
+      "help": "BD Forêt V2 woodland cover overlay (WMTS, zoom 6-16).",
+      "icon": "raster_layer",
+      "params": "{\"name\"?: text}"
+    },
+    {
+      "id": "wfs-parcels",
+      "label": "IGN Cadastral Parcels (WFS)",
+      "help": "Fetch queryable Parcellaire Express parcel polygons as GeoJSON inside the picked AOI or current view (max 12 km²).",
+      "icon": "polygon_layer",
+      "params": "{\"bbox\"?: [west, south, east, north], \"limit\"?: number, \"name\"?: text, \"zoom\"?: bool}"
+    },
+    {
+      "id": "wfs-buildings",
+      "label": "IGN Buildings BD TOPO (WFS)",
+      "help": "Fetch BD TOPO V3 building footprints as GeoJSON inside the picked AOI or current view (max 12 km²).",
+      "icon": "polygon_layer",
+      "params": "{\"bbox\"?: [west, south, east, north], \"limit\"?: number, \"name\"?: text, \"zoom\"?: bool}"
+    },
+    {
+      "id": "wfs-waterways",
+      "label": "IGN Waterways BD TOPO (WFS)",
+      "help": "Fetch BD TOPO V3 waterways as GeoJSON inside the picked AOI or current view (max 250 km²).",
+      "icon": "line_layer",
+      "params": "{\"bbox\"?: [west, south, east, north], \"limit\"?: number, \"name\"?: text, \"zoom\"?: bool}"
+    },
+    {
+      "id": "wfs-communes",
+      "label": "IGN Communes BD TOPO (WFS)",
+      "help": "Fetch BD TOPO V3 commune polygons as GeoJSON inside the picked AOI or current view (max 5000 km²).",
+      "icon": "polygon_layer",
+      "params": "{\"bbox\"?: [west, south, east, north], \"limit\"?: number, \"name\"?: text, \"zoom\"?: bool}"
+    },
+    {
+      "id": "wfs-zoning",
+      "label": "GPU Urban Zoning (WFS)",
+      "help": "Fetch Géoportail de l'Urbanisme zoning polygons (PLU/PLUi) as GeoJSON inside the picked AOI or current view (max 100 km²).",
+      "icon": "polygon_layer",
+      "params": "{\"bbox\"?: [west, south, east, north], \"limit\"?: number, \"name\"?: text, \"zoom\"?: bool}"
+    },
+    {
+      "id": "place-paris",
+      "label": "Paris — Eiffel Tower",
+      "help": "Zoom to Paris (Eiffel Tower and Champ-de-Mars).",
+      "icon": "bookmark",
+      "params": "{}"
+    },
+    {
+      "id": "place-lyon",
+      "label": "Lyon — Confluence",
+      "help": "Zoom to Lyon Confluence.",
+      "icon": "bookmark",
+      "params": "{}"
+    },
+    {
+      "id": "place-bordeaux",
+      "label": "Bordeaux — Place de la Bourse",
+      "help": "Zoom to Bordeaux Place de la Bourse and Garonne.",
+      "icon": "bookmark",
+      "params": "{}"
+    },
+    {
+      "id": "place-marseille",
+      "label": "Marseille — Old Port",
+      "help": "Zoom to Marseille Vieux-Port.",
+      "icon": "bookmark",
+      "params": "{}"
+    },
+    {
+      "id": "place-mont-saint-michel",
+      "label": "Mont-Saint-Michel",
+      "help": "Zoom to Mont-Saint-Michel Bay.",
+      "icon": "bookmark",
+      "params": "{}"
+    },
+    {
+      "id": "place-france",
+      "label": "Metropolitan France",
+      "help": "Zoom to Metropolitan France.",
+      "icon": "zoom_full",
+      "params": "{}"
+    }
+  ],
+  "tools": [
+    {
+      "id": "parcel-summary",
+      "name": "Parcel Area Summary",
+      "summary": "Compute geodesic area statistics (m² and hectares) for a polygon layer purely in WebAssembly, optionally grouped by attribute.",
+      "toolbox": "France Open Data",
+      "params": [
+        {
+          "name": "input",
+          "label": "Input polygon layer",
+          "kind": "polygonLayer",
+          "required": true
+        },
+        {
+          "name": "group_field",
+          "label": "Group by field (optional)",
+          "kind": "field",
+          "required": false
+        },
+        {
+          "name": "include_bbox",
+          "label": "Create analysis bounding box layer",
+          "kind": "bool",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "tab": {
+    "label": "France",
+    "groups": [
+      {
+        "label": "Panel",
+        "items": [
+          "panel"
+        ]
+      },
+      {
+        "label": "Basemaps",
+        "items": [
+          {
+            "menu": "Basemaps",
+            "icon": "basemap",
+            "help": "Official IGN Géoplateforme WMTS basemaps.",
+            "items": [
+              "plan-ign",
+              "orthophotos",
+              "bd-ortho-20cm",
+              "bd-ortho-irc"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Overlays",
+        "items": [
+          {
+            "menu": "Overlays",
+            "icon": "layers",
+            "help": "Stackable IGN Géoplateforme WMTS overlays.",
+            "items": [
+              "overlay-cadastre",
+              "overlay-admin",
+              "overlay-hillshade",
+              "overlay-hydro",
+              "overlay-roads",
+              "overlay-railways",
+              "overlay-names",
+              "overlay-forest"
+            ]
+          },
+          "clear-overlays"
+        ]
+      },
+      {
+        "label": "Vector (WFS)",
+        "items": [
+          {
+            "menu": "WFS Layers",
+            "icon": "polygon_layer",
+            "help": "Fetch GeoJSON vector features from IGN Géoplateforme WFS.",
+            "items": [
+              "wfs-parcels",
+              "wfs-buildings",
+              "wfs-waterways",
+              "wfs-communes",
+              "wfs-zoning"
+            ]
+          },
+          "tool:parcel-summary"
+        ]
+      },
+      {
+        "label": "Places",
+        "items": [
+          {
+            "menu": "Go To",
+            "icon": "bookmark",
+            "help": "One-click zoom to French cities and landmarks.",
+            "items": [
+              "place-paris",
+              "place-lyon",
+              "place-bordeaux",
+              "place-marseille",
+              "place-mont-saint-michel",
+              "place-france"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "panel": {
+    "title": "France Open Data",
+    "icon": "basemap",
+    "help": "Browse and load official French IGN Géoplateforme basemaps, overlays, and WFS vector layers.",
+    "state": "panel-state",
+    "items": [
+      {
+        "kind": "tree",
+        "id": "catalogue",
+        "label": "Catalogue",
+        "search": true,
+        "command": "panel-state"
+      },
+      {
+        "kind": "pick",
+        "id": "aoi",
+        "shape": "box",
+        "label": "Pick AOI on map",
+        "help": "Draw a bounding box on the map to limit WFS vector downloads.",
+        "command": "panel-state"
+      },
+      {
+        "kind": "choice",
+        "id": "wfs-limit",
+        "label": "Max WFS features",
+        "options": [
+          {
+            "id": "100",
+            "label": "100"
+          },
+          {
+            "id": "500",
+            "label": "500"
+          },
+          {
+            "id": "1000",
+            "label": "1,000"
+          }
+        ],
+        "default": "500",
+        "command": "panel-state"
+      },
+      {
+        "kind": "button",
+        "command": "add-selected"
+      },
+      {
+        "kind": "button",
+        "command": "clear-overlays"
+      },
+      {
+        "kind": "text",
+        "id": "status",
+        "label": "Status"
+      }
+    ]
+  },
+  "i18n": {
+    "fr": {
+      "France Open Data": "Données Ouvertes France",
+      "Official keyless French open geospatial data from IGN Géoplateforme (Etalab 2.0): WMTS basemaps (Plan IGN v2, Orthophotos, BD ORTHO 20 cm & IRC), stackable overlays (Cadastre, Hillshade, Admin, Hydrography, Transport, Forest), guarded WFS GeoJSON vector layers, and a pure-WASM parcel area summary tool.": "Données géospatiales ouvertes officielles de France via l'IGN Géoplateforme sans clé API (Etalab 2.0) : fonds WMTS (Plan IGN v2, Orthophotos, BD ORTHO 20 cm et IRC), couches superposables (Cadastre, Estompage, Limites administratives, Hydrographie, Transports, Forêt), couches vectorielles WFS GeoJSON sécurisées et outil WASM de synthèse de surfaces.",
+      "France": "France",
+      "Panel": "Panneau",
+      "Basemaps": "Fonds de carte",
+      "Overlays": "Couches",
+      "Vector (WFS)": "Vecteur (WFS)",
+      "Vector Data (WFS)": "Données vectorielles (WFS)",
+      "WFS Layers": "Couches WFS",
+      "Places": "Lieux",
+      "Go To": "Aller à",
+      "Catalogue": "Catalogue",
+      "Pick AOI on map": "Tracer une zone (AOI)",
+      "Draw a bounding box on the map to limit WFS vector downloads.": "Tracez un rectangle sur la carte pour délimiter les téléchargements vectoriels WFS.",
+      "Max WFS features": "Entités WFS max.",
+      "1,000": "1 000",
+      "Status": "État",
+      "Refresh\nPanel": "Actualiser\nle panneau",
+      "Refresh the France Open Data catalog panel.": "Actualiser le panneau du catalogue Données Ouvertes France.",
+      "Add Selected": "Ajouter la sélection",
+      "Add the selected layer or zoom to the selected place from the catalog.": "Ajoute la couche sélectionnée ou zoome sur le lieu choisi dans le catalogue.",
+      "Clear\nOverlays": "Effacer\nles couches",
+      "Remove all France Open Data raster overlays from the map.": "Supprime toutes les couches raster Données Ouvertes France de la carte.",
+      "Browse and load official French IGN Géoplateforme basemaps, overlays, and WFS vector layers.": "Parcourir et charger les fonds de carte, couches et données vectorielles WFS de l'IGN Géoplateforme.",
+      "Official IGN Géoplateforme WMTS basemaps.": "Fonds de carte WMTS officiels de l'IGN Géoplateforme.",
+      "Stackable IGN Géoplateforme WMTS overlays.": "Couches WMTS superposables de l'IGN Géoplateforme.",
+      "Fetch GeoJSON vector features from IGN Géoplateforme WFS.": "Télécharger des entités vectorielles GeoJSON depuis le WFS de l'IGN Géoplateforme.",
+      "One-click zoom to French cities and landmarks.": "Zoom rapide vers des villes et sites emblématiques de France.",
+      "Plan IGN v2": "Plan IGN v2",
+      "IGN topographic basemap (WMTS, zoom 0-19). Licence Ouverte Etalab 2.0.": "Fond topographique IGN (WMTS, zoom 0-19). Licence Ouverte Etalab 2.0.",
+      "IGN Aerial Orthophotos": "Photographies aériennes IGN",
+      "IGN national aerial orthophoto mosaic (WMTS, zoom 0-19). Licence Ouverte Etalab 2.0.": "Mosaïque nationale de photographies aériennes IGN (WMTS, zoom 0-19). Licence Ouverte Etalab 2.0.",
+      "IGN BD ORTHO 20 cm": "BD ORTHO® 20 cm IGN",
+      "High-resolution 20 cm IGN aerial imagery (WMTS, zoom 6-19). Licence Ouverte Etalab 2.0.": "Imagerie aérienne haute résolution 20 cm IGN (WMTS, zoom 6-19). Licence Ouverte Etalab 2.0.",
+      "IGN BD ORTHO Infrared (IRC)": "BD ORTHO® Infrarouge (IRC)",
+      "20 cm false-color infrared aerial imagery highlighting vegetation (WMTS, zoom 6-19).": "Imagerie aérienne infrarouge fausses couleurs 20 cm mettant en évidence la végétation (WMTS, zoom 6-19).",
+      "IGN Cadastral Parcels": "Parcelles cadastrales IGN",
+      "Transparent Parcellaire Express cadastral parcel overlay (WMTS, zoom 0-19).": "Couche transparente des parcelles cadastrales Parcellaire Express (WMTS, zoom 0-19).",
+      "IGN Administrative Boundaries": "Limites administratives IGN",
+      "Continuously updated French administrative boundaries overlay (WMTS, zoom 6-16).": "Couche des limites administratives françaises mises à jour en continu (WMTS, zoom 6-16).",
+      "IGN Relief Hillshade": "Estompage du relief IGN",
+      "Grayscale terrain hillshade overlay (WMTS estompage, zoom 0-15).": "Couche d'estompage du relief en niveaux de gris (WMTS, zoom 0-15).",
+      "IGN Hydrography": "Hydrographie IGN",
+      "Rivers, streams, and water bodies overlay (WMTS, zoom 6-18).": "Couche des cours d'eau et surfaces hydrographiques (WMTS, zoom 6-18).",
+      "IGN Road Network": "Réseau routier IGN",
+      "French road network transparent overlay (WMTS, zoom 6-18).": "Couche transparente du réseau routier français (WMTS, zoom 6-18).",
+      "IGN Railways": "Voies ferrées IGN",
+      "French railway network transparent overlay (WMTS, zoom 6-18).": "Couche transparente du réseau ferroviaire français (WMTS, zoom 6-18).",
+      "IGN Place Names": "Toponymes IGN",
+      "Toponyms and place labels overlay for aerial imagery (WMTS, zoom 6-18).": "Couche transparente des noms de lieux pour l'imagerie aérienne (WMTS, zoom 6-18).",
+      "IGN Forest Inventory (BD Forêt V2)": "Carte forestière (BD Forêt® V2)",
+      "BD Forêt V2 woodland cover overlay (WMTS, zoom 6-16).": "Couche d'occupation forestière BD Forêt® V2 (WMTS, zoom 6-16).",
+      "IGN Cadastral Parcels (WFS)": "Parcelles cadastrales IGN (WFS)",
+      "Fetch queryable Parcellaire Express parcel polygons as GeoJSON inside the picked AOI or current view (max 12 km²).": "Télécharge les polygones Parcellaire Express en GeoJSON dans la zone tracée ou la vue courante (max. 12 km²).",
+      "IGN Buildings BD TOPO (WFS)": "Bâtiments BD TOPO® IGN (WFS)",
+      "Fetch BD TOPO V3 building footprints as GeoJSON inside the picked AOI or current view (max 12 km²).": "Télécharge les emprises de bâtiments BD TOPO® V3 en GeoJSON dans la zone tracée ou la vue courante (max. 12 km²).",
+      "IGN Waterways BD TOPO (WFS)": "Cours d'eau BD TOPO® IGN (WFS)",
+      "Fetch BD TOPO V3 waterways as GeoJSON inside the picked AOI or current view (max 250 km²).": "Télécharge les cours d'eau BD TOPO® V3 en GeoJSON dans la zone tracée ou la vue courante (max. 250 km²).",
+      "IGN Communes BD TOPO (WFS)": "Communes BD TOPO® IGN (WFS)",
+      "Fetch BD TOPO V3 commune polygons as GeoJSON inside the picked AOI or current view (max 5000 km²).": "Télécharge les communes BD TOPO® V3 en GeoJSON dans la zone tracée ou la vue courante (max. 5 000 km²).",
+      "GPU Urban Zoning (WFS)": "Zonage d'urbanisme GPU (WFS)",
+      "Fetch Géoportail de l'Urbanisme zoning polygons (PLU/PLUi) as GeoJSON inside the picked AOI or current view (max 100 km²).": "Télécharge les zones d'urbanisme du Géoportail de l'Urbanisme (PLU/PLUi) en GeoJSON dans la zone tracée ou la vue courante (max. 100 km²).",
+      "Paris — Eiffel Tower": "Paris — Tour Eiffel",
+      "Zoom to Paris (Eiffel Tower and Champ-de-Mars).": "Zoome sur Paris (Tour Eiffel et Champ-de-Mars).",
+      "Lyon — Confluence": "Lyon — Confluence",
+      "Zoom to Lyon Confluence.": "Zoome sur Lyon Confluence.",
+      "Bordeaux — Place de la Bourse": "Bordeaux — Place de la Bourse",
+      "Zoom to Bordeaux Place de la Bourse and Garonne.": "Zoome sur Bordeaux (Place de la Bourse et Garonne).",
+      "Marseille — Old Port": "Marseille — Vieux-Port",
+      "Zoom to Marseille Vieux-Port.": "Zoome sur le Vieux-Port de Marseille.",
+      "Mont-Saint-Michel": "Mont-Saint-Michel",
+      "Zoom to Mont-Saint-Michel Bay.": "Zoome sur la baie du Mont-Saint-Michel.",
+      "Metropolitan France": "France métropolitaine",
+      "Zoom to Metropolitan France.": "Zoome sur la France métropolitaine.",
+      "Parcel Area Summary": "Synthèse des surfaces parcellaires",
+      "Compute geodesic area statistics (m² and hectares) for a polygon layer purely in WebAssembly, optionally grouped by attribute.": "Calcule des statistiques de surface géodésique (m² et hectares) pour une couche de polygones en WebAssembly pur, avec regroupement optionnel par attribut.",
+      "Input polygon layer": "Couche de polygones en entrée",
+      "Group by field (optional)": "Champ de regroupement (optionnel)",
+      "Create analysis bounding box layer": "Créer une couche d'emprise d'analyse",
+      "Selected: {name} (WMTS z{min}-{max})": "Sélection : {name} (WMTS z{min}-{max})",
+      "Selected: {name} (WFS max {max} km²)": "Sélection : {name} (WFS max. {max} km²)",
+      "Selected place: {name}": "Lieu sélectionné : {name}",
+      "Choose a layer or place from the catalog above.": "Choisissez une couche ou un lieu dans le catalogue ci-dessus.",
+      "Picked AOI: {bbox}": "Zone tracée (AOI) : {bbox}",
+      "AOI: current map view (or click Pick AOI on map).": "Zone (AOI) : vue courante (ou cliquez sur Tracer une zone).",
+      "Select a layer or place from the catalog first.": "Sélectionnez d'abord une couche ou un lieu dans le catalogue.",
+      "Select an individual layer or place, not a category folder.": "Sélectionnez une couche ou un lieu précis, pas un dossier de catégorie.",
+      "Added {name}.": "{name} ajouté.",
+      "Area too large ({area} km², max {max} km²) for {name}. Zoom in or pick a smaller box on the map.": "Zone trop grande ({area} km², max. {max} km²) pour {name}. Zoomez ou tracez une zone plus petite sur la carte.",
+      "Downloading {name} (max {limit} features)...": "Téléchargement de {name} (max. {limit} entités)...",
+      "Loaded {name} (max {limit} features).": "{name} chargé (max. {limit} entités).",
+      "Could not determine a valid map area. Zoom to France or pick an AOI box on the map.": "Impossible de déterminer une zone valide. Zoomez sur la France ou tracez une zone sur la carte.",
+      "Zoomed to {name}.": "Zoom sur {name}.",
+      "No French overlays to remove.": "Aucune couche française à supprimer.",
+      "Removed {count} French overlay(s).": "{count} couche(s) française(s) supprimée(s)."
+    }
+  }
+}
